@@ -36,14 +36,17 @@ jobs:
       - name: Import
         run: timeout 100 godot --headless --path . --import 2>&1 | tee import.txt; if grep -E "SCRIPT ERROR|Parse Error" import.txt; then exit 1; fi
       - name: Tests
+        if: ${{ !cancelled() }}
         run: |
           timeout 100 godot --headless --path . -s tests/run.gd 2>&1 | tee tests.txt
           grep -E "^[0-9]+ tests, 0 wrong" tests.txt && ! grep "SCRIPT ERROR" tests.txt
       - name: Command line
+        if: ${{ !cancelled() }}
         run: |
           code=0; timeout 60 godot --headless --path . -s addons/padproof/cli.gd > cli.txt 2>&1 || code=$?
           cat cli.txt; test $code = 1; grep "1 scenes checked, 1 with a menu, 3 to repair" cli.txt
       - name: Pictures
+        if: ${{ !cancelled() }}
         run: |
           sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xvfb imagemagick libgl1-mesa-dri libgl1 libxcursor1 libxinerama1 libxi6 libxrandr2 libfontconfig1 > /dev/null
           cp -r . ../shots-project && mkdir pictures
