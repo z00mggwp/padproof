@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  godot:
+    name: Godot ${{ matrix.godot }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ['4.3', '4.8']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: ~/godot
+          key: godot-${{ matrix.godot }}
+      - name: Get Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          S=https://github.com/godotengine/godot/releases/download/${{ matrix.godot }}-stable
+          F=Godot_v${{ matrix.godot }}-stable_linux.x86_64.zip
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSfLO --retry 5 --retry-all-errors $S/$F && curl -sSfL --retry 5 --retry-all-errors $S/SHA512-SUMS.txt | grep " $F\$" | sha512sum -c
+          unzip -q $F && rm $F && mv Godot_* godot
+      - run: echo ~/godot >> $GITHUB_PATH
+      - name: Import
+        run: timeout 100 godot --headless --path . --import 2>&1 | tee import.txt; if grep -E "SCRIPT ERROR|Parse Error" import.txt; then exit 1; fi
+      - name: Tests
+        run: |
+          timeout 100 godot --headless --path . -s tests/run.gd 2>&1 | tee tests.txt
+          grep -E "^[0-9]+ tests, 0 wrong" tests.txt && ! grep "SCRIPT ERROR" tests.txt
+      - name: Command line
+        run: |
+          code=0; timeout 60 godot --headless --path . -s addons/padproof/cli.gd > cli.txt 2>&1 || code=$?
+          cat cli.txt; test $code = 1; grep "1 scenes checked, 1 with a menu, 3 to repair" cli.txt
+      - name: Pictures
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xvfb imagemagick libgl1-mesa-dri libgl1 libxcursor1 libxinerama1 libxi6 libxrandr2 libfontconfig1 > /dev/null
+          cp -r . ../shots-project && mkdir pictures
+          cp -r tests/shot ../shots-project/addons/shot
+          sed -i 's|enabled=.*|enabled=PackedStringArray("res://addons/padproof/plugin.cfg", "res://addons/shot/plugin.cfg")|' ../shots-project/project.godot
+          SHOTS=$PWD/pictures LIBGL_ALWAYS_SOFTWARE=1 timeout 110 xvfb-run -a -s "-screen 0 1500x940x24" \
+            godot -e --path ../shots-project --rendering-driver opengl3 --audio-driver Dummy --resolution 1500x940 --position 0,0 2>&1 | tee shots.txt
+          grep "focus mode after the repair: 2" shots.txt && grep "problems left: 4" shots.txt && ! grep "SCRIPT ERROR" shots.txt
+          for p in found fixed; do test $(identify -format %k pictures/$p.png) -gt 100; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.godot }}
+          path: pictures
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: godot
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out && cp LICENSE addons/padproof/ && zip -qr out/padproof.zip addons
+          (cd out && sha256sum * > SHA256SUMS)
+          awk '/^## /{n++} n==1 && !/^## /' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --notes-file notes.md

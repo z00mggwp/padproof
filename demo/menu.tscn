@@ -1,0 +1,186 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 14.0
+bg_color = Color(0.13, 0.2, 0.33, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 14.0
+bg_color = Color(0.18, 0.28, 0.45, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.98, 0.8, 0.45, 1)
+draw_center = false
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="card"]
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 14.0
+bg_color = Color(0.1, 0.15, 0.26, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Theme" id="theme"]
+default_font_size = 34
+Button/colors/font_color = Color(0.93, 0.95, 1, 1)
+Button/styles/focus = SubResource("focus")
+Button/styles/hover = SubResource("hover")
+Button/styles/normal = SubResource("normal")
+Button/styles/pressed = SubResource("hover")
+Label/colors/font_color = Color(0.93, 0.95, 1, 1)
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("theme")
+
+[node name="Night" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.08, 0.16, 1)
+
+[node name="Beam" type="Polygon2D" parent="."]
+color = Color(0.98, 0.8, 0.45, 0.13)
+polygon = PackedVector2Array(1330, 470, 2400, 60, 2400, 620, 1330, 510)
+
+[node name="Tower" type="Polygon2D" parent="."]
+color = Color(0.75, 0.8, 0.9, 1)
+polygon = PackedVector2Array(1270, 540, 1390, 540, 1430, 1200, 1230, 1200)
+
+[node name="Stripe" type="Polygon2D" parent="."]
+color = Color(0.87, 0.33, 0.33, 1)
+polygon = PackedVector2Array(1260, 700, 1400, 700, 1410, 860, 1250, 860)
+
+[node name="Lamp" type="Polygon2D" parent="."]
+color = Color(0.98, 0.8, 0.45, 1)
+polygon = PackedVector2Array(1285, 440, 1375, 440, 1375, 540, 1285, 540)
+
+[node name="Roof" type="Polygon2D" parent="."]
+color = Color(0.87, 0.33, 0.33, 1)
+polygon = PackedVector2Array(1330, 370, 1400, 440, 1260, 440)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 160.0
+offset_top = 150.0
+offset_right = 1060.0
+offset_bottom = 280.0
+theme_override_font_sizes/font_size = 96
+text = "The Last Keeper"
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 160.0
+offset_top = 340.0
+offset_right = 620.0
+offset_bottom = 760.0
+theme_override_constants/separation = 20
+
+[node name="Continue" type="Button" parent="Buttons"]
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_top = NodePath("../Quit")
+text = "Continue"
+alignment = 0
+
+[node name="NewGame" type="Button" parent="Buttons"]
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_right = NodePath(".")
+text = "New game"
+alignment = 0
+
+[node name="Settings" type="Button" parent="Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Settings"
+alignment = 0
+
+[node name="Quit" type="Button" parent="Buttons"]
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Continue")
+text = "Quit"
+alignment = 0
+
+[node name="Credits" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -300.0
+offset_top = 60.0
+offset_right = -80.0
+offset_bottom = 144.0
+text = "Credits"
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 160.0
+offset_top = -70.0
+offset_right = 660.0
+offset_bottom = -46.0
+theme_override_font_sizes/font_size = 12
+text = "Version 0.9.2, early access"
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 160.0
+offset_top = -130.0
+offset_right = 860.0
+offset_bottom = -100.0
+theme_override_font_sizes/font_size = 17
+text = "Your progress is saved at every lamp"
