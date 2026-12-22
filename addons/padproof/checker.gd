@@ -94,7 +94,7 @@ func check(scene: Node, host: Node, size := {}) -> void:
 
 	var all: Array[Control] = []
 	_collect(_root, all)
-	_check_focus(all, grabs)
+	await _check_focus(all, grabs, host)
 	var inside: Array[Control] = []
 	for control in all:
 		_check_text(control)
@@ -105,6 +105,8 @@ func check(scene: Node, host: Node, size := {}) -> void:
 		else:
 			_add("outside", control)
 	await _check_longer(inside, host)
+	problems = problems.filter(func(p: Dictionary) -> bool: return p.broken) \
+		+ problems.filter(func(p: Dictionary) -> bool: return not p.broken)
 
 
 func close() -> void:
@@ -149,12 +151,20 @@ func _use_game_theme(node: Node) -> void:
 	if node is Control:
 		var theme: Theme = ThemeDB.get_default_theme().duplicate()
 		for other: Theme in [ThemeDB.get_project_theme(), node.theme]:
-			if other:
-				theme.merge_with(other)
-				if other.has_default_font():
-					theme.default_font = other.default_font
-				if other.has_default_font_size():
-					theme.default_font_size = other.default_font_size
+			if not other:
+				continue
+			# the defaults of a theme win over all that the themes below it say about single types
+			if other.has_default_font():
+				theme.default_font = other.default_font
+				for type in theme.get_font_type_list():
+					for name in theme.get_font_list(type):
+						theme.clear_font(name, type)
+			if other.has_default_font_size():
+				theme.default_font_size = other.default_font_size
+				for type in theme.get_font_size_type_list():
+					for name in theme.get_font_size_list(type):
+						theme.clear_font_size(name, type)
+			theme.merge_with(other)
 		if not theme.has_default_font():
 			theme.default_font = ThemeDB.fallback_font
 		if not theme.has_default_font_size():
@@ -187,7 +197,7 @@ func _is_used(control: Control) -> bool:
 		or control is TextEdit or control is ItemList or control is Tree or control is TabBar)
 
 
-func _check_focus(all: Array[Control], grabs: bool) -> void:
+func _check_focus(all: Array[Control], grabs: bool, host: Node) -> void:
 	var able: Array[Control] = []
 	controls = 0
 	for control in all:
@@ -206,21 +216,49 @@ func _check_focus(all: Array[Control], grabs: bool) -> void:
 	if not grabs:
 		_add("no_start", null, "The first one could be %s." % able[0].name)
 
+	var places := {} # before the lists move
+	for control in able:
+		places[_focused(control)] = _seen(control)
 	var reached := {_focused(able[0]): true}
 	var open: Array[Control] = [_focused(able[0])]
 	while open:
 		var from: Control = open.pop_front()
+		if _follow(from): # as in the game, where the list moves along
+			await _settle(host)
 		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 			var to := from.find_valid_focus_neighbor(side)
 			if not to or to == from:
 				continue
-			links.append([_rect(from), _rect(to)])
+			if places.get(from, Rect2()).has_area() and places.get(to, Rect2()).has_area():
+				links.append([places[from], places[to]])
 			if to not in reached:
 				reached[to] = true
 				open.append(to)
 	for control in able:
 		if _focused(control) not in reached:
 			_add("unreachable", control, "Starting from %s." % able[0].name)
+
+
+## The part of a control that its scroll containers show.
+func _seen(control: Control) -> Rect2:
+	var rect := _rect(control)
+	var parent := control.get_parent()
+	while parent is Control:
+		if parent is ScrollContainer:
+			rect = rect.intersection(_rect(parent))
+		parent = parent.get_parent()
+	return rect
+
+
+func _follow(control: Control) -> bool:
+	var parent := control.get_parent()
+	while parent is Control:
+		if parent is ScrollContainer and parent.follow_focus:
+			var before := Vector2(parent.scroll_horizontal, parent.scroll_vertical)
+			parent.ensure_control_visible(control)
+			return before != Vector2(parent.scroll_horizontal, parent.scroll_vertical)
+		parent = parent.get_parent()
+	return false
 
 
 func _focused(control: Control) -> Control:

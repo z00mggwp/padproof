@@ -43,6 +43,6 @@ for name, text, extra in rows:
         extra["focus_neighbor_bottom"] = 'NodePath("../Continue")'
     node(name, "Button", "Buttons", layout_mode=2, **extra, text=f'"{text}"', alignment=0)
 node("Credits", "Button", ".", **at(-300, 60, 220, 84, 1.0, 0.0), text='"Credits"')
-node("Version", "Label", ".", **at(160, -70, 500, 24, 0.0, 1.0), theme_override_font_sizes__font_size=12, text='"Version 0.9.2, early access"')
-node("Hint", "Label", ".", **at(160, -130, 700, 30, 0.0, 1.0), theme_override_font_sizes__font_size=17, text='"Your progress is saved at every lamp"')
+node("Version", "Label", ".", **at(160, -70, 200, 24, 0.0, 1.0), theme_override_font_sizes__font_size=12, text='"Version 0.9.2, early access"')
+node("Hint", "Label", ".", **at(160, -130, 360, 30, 0.0, 1.0), theme_override_font_sizes__font_size=17, text='"Your progress is saved at every lamp"')
 open("demo/menu.tscn", "w", encoding="utf8", newline="\n").write("\n\n".join(out) + "\n")

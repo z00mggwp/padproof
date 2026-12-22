@@ -28,9 +28,7 @@ func _has_main_screen() -> bool:
 
 func _make_visible(visible: bool) -> void:
 	if panel:
-		panel.visible = visible
-		if visible:
-			panel.check()
+		panel.visible = visible # it checks when it is shown
 
 
 func _get_plugin_name() -> String:
@@ -46,5 +44,5 @@ func _get_plugin_icon() -> Texture2D:
 
 
 func _on_scene_changed(_root: Node) -> void:
-	if panel.visible:
+	if panel.is_visible_in_tree():
 		panel.check()

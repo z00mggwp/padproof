@@ -17,6 +17,7 @@ var _rows: Array[PanelContainer] = []
 
 
 func _init() -> void:
+	name = "PadProof"
 	size_flags_vertical = SIZE_EXPAND_FILL
 	size_flags_horizontal = SIZE_EXPAND_FILL
 	set_anchors_preset(PRESET_FULL_RECT)
@@ -72,6 +73,13 @@ func _ready() -> void:
 	_list.size_flags_horizontal = SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", int(8 * unit))
 	scroll.add_child(_list)
+	visibility_changed.connect(_on_shown)
+	_on_shown()
+
+
+func _on_shown() -> void:
+	if is_visible_in_tree():
+		check()
 
 
 func _exit_tree() -> void:

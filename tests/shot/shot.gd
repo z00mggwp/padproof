@@ -19,13 +19,12 @@ func _shoot(name: String) -> void:
 func _run() -> void:
 	await _wait(5)
 	EditorInterface.open_scene_from_path("res://demo/menu.tscn")
+	EditorInterface.distraction_free_mode = true
 	await _wait(2)
 	EditorInterface.set_main_screen_editor("Pad Proof")
 	await _shoot("found")
-	var panel: Node
-	for child in EditorInterface.get_editor_main_screen().get_children():
-		if child.has_method("_pick"):
-			panel = child
+	var panel := EditorInterface.get_base_control().find_children("PadProof", "HBoxContainer", true, false)[0]
+	print("the panel is in ", panel.get_parent().get_class(), ", busy: ", panel.busy)
 	panel._pick(1)
 	panel._fix(panel.checker.problems)
 	await _wait(1)

@@ -175,7 +175,8 @@ func test_edge_of_the_screen() -> void:
 
 func test_lists_may_be_longer_than_the_screen() -> void:
 	var menu := page()
-	var scroll := put(menu, ScrollContainer.new(), "Scroll")
+	var scroll := put(menu, ScrollContainer.new(), "Scroll") as ScrollContainer
+	scroll.follow_focus = true
 	var list := VBoxContainer.new()
 	scroll.add_child(list)
 	for i in 40:
@@ -205,7 +206,7 @@ func test_scene_stays_as_it_is() -> void:
 	var menu := page()
 	var button := put(menu, Button.new(), "Play") as Button
 	await checker.check(menu, root, PLAIN)
-	same([button.text, button.position, button.size, menu.theme, menu.is_inside_tree()], ["Play", Vector2(100, 100), Vector2(300, 60), null, false])
+	same([button.text, button.position, button.size, menu.theme == null, menu.is_inside_tree()], ["Play", Vector2(100, 100), Vector2(300, 60), true, false])
 	menu.free()
 
 
@@ -218,6 +219,21 @@ func test_canvas_layers() -> void:
 	layer.add_child(menu)
 	put(menu, Button.new(), "Play").focus_mode = Control.FOCUS_NONE
 	same(await found(game), ["unfocusable Play"])
+
+
+func test_default_size_of_a_theme() -> void:
+	var menu := page()
+	menu.theme = Theme.new()
+	menu.theme.default_font_size = 10
+	put(menu, Button.new(), "Play")
+	same(await found(menu), ["small Play"])
+
+
+func test_repairs_come_first() -> void:
+	var menu := page()
+	put(menu, Label.new(), "Small").add_theme_font_size_override("font_size", 10)
+	put(menu, Label.new(), "Tiny", Vector2(100, 300)).add_theme_font_size_override("font_size", 6)
+	same(await found(menu), ["tiny Tiny", "small Small"])
 
 
 func test_measures() -> void:
