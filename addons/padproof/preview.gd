@@ -62,7 +62,7 @@ func _draw() -> void:
 		# several problems of one control: their numbers side by side
 		var count: int = shown.get(problem.path, 0)
 		shown[problem.path] = count + 1
-		_draw_number(rect.position + Vector2(count * 24, 0), index + 1, color)
+		_draw_number(rect.position + Vector2(count * 24 - 9, 0), index + 1, color)
 
 
 func _draw_way(from: Rect2, to: Rect2) -> void:

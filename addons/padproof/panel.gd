@@ -171,7 +171,10 @@ func _add_row(index: int) -> void:
 	title.text = Checker.TITLES[problem.kind]
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texts.add_child(title)
-	texts.add_child(_note((problem.detail + " " + Checker.EFFECTS[problem.kind]).strip_edges()))
+	var note := _note((problem.detail + " " + Checker.EFFECTS[problem.kind]).strip_edges())
+	texts.add_child(note)
+	for label: Label in [title, note]: # in line with the link below them
+		label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	var node := LinkButton.new()
 	node.text = problem.name
 	node.tooltip_text = "Show %s in the scene" % problem.path
