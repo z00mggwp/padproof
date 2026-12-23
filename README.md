@@ -1,3 +1,5 @@
+> **Note:** This project is no longer actively developed. The code and releases stay available.
+
 # Pad Proof
 
 **Can your menu be played with a controller?** Your mouse says yes. A Steam Deck may say no: a button that no direction
